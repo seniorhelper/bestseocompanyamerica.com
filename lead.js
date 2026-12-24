@@ -1,5 +1,5 @@
 /* Quote form: posts to the Eye To Ad lead server (saves the lead, then alerts by email).
-   Honeypot + minimum fill time stop most bots. Nothing is sent anywhere else. */
+   A honeypot stops most bots; a very fast send waits a moment instead of being dropped. Nothing is sent anywhere else. */
 (function () {
   "use strict";
   var LEAD = "https://clients.eyetoad.com/lead/send.php";
@@ -19,9 +19,8 @@
     e.preventDefault();
     if (!form.checkValidity()) { form.reportValidity(); return; }
     var fd = new FormData(form);
-    if (String(fd.get("_honey") || "").trim() || Date.now() - shown < 3000) {
-      window.location.href = "/thank-you/"; return;
-    }
+    if (String(fd.get("_honey") || "").trim()) { window.location.href = "/thank-you/"; return; }
+    if (btn.disabled) { return; }
     fd.delete("_honey");
     var site = location.hostname.replace(/^www\./, "");
     fd.append("site", site);
@@ -44,7 +43,8 @@
           if (r.ok && j && j.ok) { return j; } throw new Error("status " + r.status);
         }); });
     }
-    post().catch(function () { return new Promise(function (res) { setTimeout(res, 1200); }).then(post); })
+    msg.textContent = "";
+    new Promise(function (res) { setTimeout(res, Math.max(0, 3000 - (Date.now() - shown))); }).then(post).catch(function () { return new Promise(function (res) { setTimeout(res, 1200); }).then(post); })
       .then(function () { window.location.href = "/thank-you/"; })
       .catch(function () {
         btn.disabled = false;

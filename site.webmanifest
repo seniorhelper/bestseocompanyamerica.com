@@ -20,11 +20,11 @@
     }
   ],
   "name": "Best SEO Company America",
-  "short_name": "Best SEO Company America",
+  "short_name": "Prove It",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#111827"
+  "theme_color": "#0c4a37"
 }
